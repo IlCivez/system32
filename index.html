@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un disegno</title>
+<meta name="claude:search" content="Un disegno a pastelli come fatto da un bambino su un foglio bianco: sole con la faccina, nuvole, uccellini, prato scarabocchiato e un albero che cresce di un ramo a ogni tocco, con un omino seduto sotto. Alla fine l'albero si riempie di fiori rosa e compare un grande cuore. Un biglietto tenero e romantico.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Un disegno">
+<meta property="og:description" content="L'ho fatto io.">
+<meta name="theme-color" content="#fffdf6">
+<link href="https://fonts.googleapis.com/css2?family=Schoolbell&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fffdf6;color:#2a3d8f;font:20px/1.3 Schoolbell,cursive;overflow:hidden;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;left:0;top:0}
+#msg{position:fixed;left:50%;transform:translateX(-50%) rotate(-1.5deg);bottom:max(26px,5vh);width:min(92vw,600px);text-align:center;font-size:clamp(26px,6.8vw,40px);margin:0;pointer-events:none;text-shadow:0 0 6px #fffdf6,0 0 12px #fffdf6}
+#msg span{display:block;animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:scale(.9)}}
+#hint{position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:15px;color:#8a8fb0;margin:0;pointer-events:none}
+.h{position:fixed;pointer-events:none;color:#e8384f;font-size:26px;animation:up 3s ease-out forwards}
+@keyframes up{to{transform:translateY(-140px) rotate(12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<p id="msg" aria-live="polite"><span>Questo è un albero.</span></p>
+<p id="hint">tocca il foglio</p>
+<script>
+{
+  const c = document.getElementById('c'), x = c.getContext('2d'), msg = document.getElementById('msg'), hint = document.getElementById('hint');
+  const L = [
+    'Questo è un albero.',
+    'Ogni volta che ti penso gli cresce un ramo.',
+    'Poi un altro. E un altro ancora.',
+    'Ho quasi finito il pastello marrone.',
+    'Questo sono io. Sto aspettando una persona.',
+    'Indovina chi?',
+    'Proprio te, Agnese.'
+  ];
+  const MAX = L.length - 1, DEPTH = 6, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, GY, S, dpr = 1, n = 0, grow = 1, t0 = performance.now(), paper, ctxP;
+
+  /* tremolio fisso: ogni tratto trema sempre allo stesso modo */
+  const hash = k => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  const crayon = (g, pts, col, w, key, passes = 3) => {
+    g.strokeStyle = col; g.lineCap = g.lineJoin = 'round';
+    for (let p = 0; p < passes; p++) {
+      g.globalAlpha = .55; g.lineWidth = w * (.7 + hash(key + p) * .5);
+      g.beginPath();
+      pts.forEach(([a, b], i) => { const j = w * .45; const xx = a + (hash(key * 3 + i * 7 + p) - .5) * j, yy = b + (hash(key * 5 + i * 11 + p) - .5) * j; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); });
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  };
+  const line = (a, b, steps = 6) => Array.from({ length: steps + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / steps + (hash(a[0] + i) - .5) * 1.5, a[1] + (b[1] - a[1]) * i / steps + (hash(a[1] + i) - .5) * 1.5]);
+  const circle = (cx, cy, r, steps = 18, k = 1) => Array.from({ length: steps + 2 }, (_, i) => { const a = i / steps * 6.4, rr = r * (1 + (hash(k + i) - .5) * .12); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; });
+  const scribble = (g, cx, cy, r, col, w, key) => {
+    const pts = []; let flip = 0;
+    for (let yy = -r; yy <= r; yy += w * .8) { const hw = Math.sqrt(Math.max(0, r * r - yy * yy)); pts.push(flip ? [cx + hw, cy + yy] : [cx - hw, cy + yy]); flip ^= 1; }
+    crayon(g, pts, col, w, key, 2);
+  };
+
+  /* il foglio con le cose che non cambiano */
+  const paintPaper = () => {
+    paper = document.createElement('canvas'); paper.width = W * dpr; paper.height = H * dpr;
+    const g = ctxP = paper.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W * H / 60; i++) { g.fillStyle = `rgba(120,100,60,${Math.random() * .05})`; g.fillRect(Math.random() * W, Math.random() * H, 1, 1); }
+    const u = Math.min(W, H) / 100;
+    /* sole con la faccina */
+    const sx = W * .14, sy = H * .13, sr = u * 7;
+    scribble(g, sx, sy, sr, '#ffcf1f', u * 1.4, 1);
+    crayon(g, circle(sx, sy, sr, 20, 3), '#f2a900', u * .9, 2);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; crayon(g, line([sx + Math.cos(a) * sr * 1.3, sy + Math.sin(a) * sr * 1.3], [sx + Math.cos(a) * sr * 1.9, sy + Math.sin(a) * sr * 1.9], 3), '#f2a900', u * .9, 10 + i); }
+    g.fillStyle = '#3a3a3a'; g.beginPath(); g.arc(sx - sr * .35, sy - sr * .15, u * .7, 0, 7); g.arc(sx + sr * .35, sy - sr * .15, u * .7, 0, 7); g.fill();
+    crayon(g, Array.from({ length: 7 }, (_, i) => { const a = .5 + i / 6 * 2.1; return [sx + Math.cos(a) * sr * .5, sy + sr * .05 + Math.sin(a) * sr * .4]; }), '#3a3a3a', u * .55, 30);
+    /* nuvole */
+    [[.55, .1, 1], [.84, .19, .8]].forEach(([fx, fy, s], k) => {
+      const cx = W * fx, cy = H * fy, r = u * 5 * s, pts = [];
+      for (let i = 0; i < 5; i++) for (let j = 0; j <= 8; j++) { const a = Math.PI + j / 8 * Math.PI; pts.push([cx - r * 3 + i * r * 1.5 + r * .75 + Math.cos(a) * r * .9, cy - (i % 2 ? r * .5 : 0) + Math.sin(a) * r * .9]); }
+      pts.push([cx + r * 3.5, cy + r * .3], [cx - r * 3, cy + r * .3], pts[0]);
+      crayon(g, pts, '#5aa9e6', u * .8, 40 + k * 9);
+    });
+    /* uccellini */
+    [[.32, .2], [.38, .17], [.7, .3]].forEach(([fx, fy], k) => { const bx = W * fx, by = H * fy, b = u * 2; crayon(g, [[bx - b, by], [bx - b * .5, by - b * .6], [bx, by], [bx + b * .5, by - b * .6], [bx + b, by]], '#333', u * .5, 60 + k); });
+    /* prato */
+    for (let yy = GY; yy < H; yy += u * 1.1) crayon(g, Array.from({ length: 14 }, (_, i) => [i / 13 * W, yy + (i % 2 ? u * .8 : -u * .8)]), '#5cbf3a', u * 1.2, 70 + yy, 1);
+    for (let i = 0; i < W / (u * 2.2); i++) { const gx = i * u * 2.2 + hash(i) * u; crayon(g, [[gx, GY + u], [gx + u * .4, GY - u * 1.8]], '#3e9a2a', u * .6, 200 + i, 1); }
+    /* fiorellini nel prato */
+    const fc = ['#e8384f', '#ffcf1f', '#a56be8', '#ff7eb0'];
+    for (let i = 0; i < 14; i++) {
+      const fx = hash(i * 9 + 1) * W, fy = GY + u * 4 + hash(i * 9 + 2) * (H - GY - u * 14);
+      if (Math.abs(fx - W / 2) < S * 1.2 && fy < GY + u * 10) continue;
+      crayon(g, [[fx, fy], [fx, fy + u * 4]], '#3e9a2a', u * .5, 300 + i, 1);
+      for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.fillStyle = fc[i % 4]; g.globalAlpha = .8; g.beginPath(); g.arc(fx + Math.cos(a) * u * 1.2, fy + Math.sin(a) * u * 1.2, u * .9, 0, 7); g.fill(); }
+      g.globalAlpha = 1; g.fillStyle = '#ffcf1f'; g.beginPath(); g.arc(fx, fy, u * .7, 0, 7); g.fill();
+    }
+  };
+
+  /* albero da bambino: simmetrico, rami dritti */
+  const branch = (g, px, py, ang, len, w, d, key) => {
+    if (d > n) return;
+    const k = d === n ? Math.min(1, grow * 1.2) : 1;
+    const ex = px + Math.sin(ang) * len * k, ey = py - Math.cos(ang) * len * k;
+    if (d === 0) {
+      const tw = w;
+      const pts = []; for (let yy = py; yy > ey; yy -= tw * .2) pts.push([px - tw / 2 + (pts.length % 2) * tw, yy]);
+      crayon(g, pts, '#8a5a2b', tw * .3, key, 2);
+      crayon(g, line([px - tw / 2, py], [ex - tw / 2.4, ey]), '#5e3b17', tw * .14, key + 1);
+      crayon(g, line([px + tw / 2, py], [ex + tw / 2.4, ey]), '#5e3b17', tw * .14, key + 2);
+    } else crayon(g, line([px, py], [ex, ey], 4), '#7a4b20', w, key);
+    if (d < DEPTH && d < n) {
+      const sp = .45 + hash(key) * .1;
+      branch(g, ex, ey, ang - sp, len * .72, Math.max(2, w * .7), d + 1, key * 2 + 1);
+      branch(g, ex, ey, ang + sp, len * .72, Math.max(2, w * .7), d + 1, key * 2 + 2);
+    }
+    if (d === DEPTH && n === MAX) tips.push([ex, ey]);
+    if (d === DEPTH - 1 && n === MAX) tips.push([ex, ey]);
+  };
+  let tips = [];
+
+  /* omino seduto con la schiena al tronco */
+  const boy = (g, u) => {
+    const bx = W / 2 + S * .16, by = GY + u * .5, h = S * .55;
+    const hip = [bx + h * .12, by - h * .02], sh = [bx + h * .06, by - h * .55], knee = [bx + h * .55, by - h * .38], foot = [bx + h * .75, by];
+    crayon(g, [hip, sh], '#8fcdf2', u * 2.2, 501); crayon(g, [[sh[0] - u * 1.1, sh[1]], [hip[0] - u * 1.1, hip[1]]], '#3f86c9', u * .45, 508); crayon(g, [[sh[0] + u * 1.1, sh[1]], [hip[0] + u * 1.1, hip[1]]], '#3f86c9', u * .45, 509); crayon(g, [[sh[0] - u * 1.2, sh[1] - u * .3], [sh[0], sh[1] + u * 1.2], [sh[0] + u * 1.2, sh[1] - u * .3]], '#3f86c9', u * .5, 510);
+    crayon(g, [hip, knee, foot], '#2f62c9', u * 1.3, 502);
+    crayon(g, [[foot[0], foot[1]], [foot[0] + u * 2, foot[1]]], '#333', u * 1.2, 503);
+    crayon(g, [[sh[0], sh[1] + h * .08], [knee[0] - u * .5, knee[1] - u * 1.5], [knee[0] + u * 1.2, knee[1] - u * .5]], '#e9a77f', u * .9, 504);
+    const hx = sh[0] + h * .02, hy = sh[1] - h * .2, hr = h * .17;
+    g.fillStyle = '#ffd9bd'; g.beginPath(); g.arc(hx, hy, hr, 0, 7); g.fill();
+    crayon(g, circle(hx, hy, hr, 16, 7), '#c98a64', u * .6, 505);
+    crayon(g, Array.from({ length: 9 }, (_, i) => { const a = Math.PI * 1.05 + i / 8 * Math.PI * .95; return [hx + Math.cos(a) * hr * 1.05, hy + Math.sin(a) * hr * 1.05]; }), '#6b4423', u * 1.5, 506);
+    g.fillStyle = '#333'; g.beginPath(); g.arc(hx - hr * .3, hy - hr * .05, u * .45, 0, 7); g.arc(hx + hr * .35, hy - hr * .05, u * .45, 0, 7); g.fill();
+    crayon(g, Array.from({ length: 6 }, (_, i) => { const a = .5 + i / 5 * 2.1; return [hx + Math.cos(a) * hr * .45, hy + hr * .1 + Math.sin(a) * hr * .35]; }), '#c0392b', u * .45, 507);
+    return [hx, hy, hr];
+  };
+  const heart = (g, cx, cy, s, key) => {
+    const pts = Array.from({ length: 30 }, (_, i) => { const t = i / 29 * 6.283; return [cx + s * 16 * Math.sin(t) ** 3 / 16, cy - s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]; });
+    for (let yy = -s * .9; yy < s * 1.05; yy += s * .14) {
+      const row = pts.filter(p => Math.abs(p[1] - (cy + yy)) < s * .1); if (row.length < 2) continue;
+      const xs = row.map(p => p[0]); crayon(g, [[Math.min(...xs) + s * .1, cy + yy], [Math.max(...xs) - s * .1, cy + yy]], '#e8384f', s * .16, key + yy, 1);
+    }
+    crayon(g, pts, '#c4142e', s * .1, key);
+  };
+
+  /* mazzo di rose: carta a cono, gambi, rose a spirale, fiocco */
+  const bouquet = (g, cx, cy, s) => {
+    const k = 900;
+    [[-.55, -.2], [-.15, -.45], [.3, -.38], [.6, -.1], [.05, -.05], [-.35, .1], [.35, .12]].forEach(([a, b], i) => {
+      crayon(g, [[cx + a * s * .5, cy + b * s], [cx, cy + s * 1.1]], '#3e9a2a', s * .07, k + i, 1);
+    });
+    [[-.75, -.05], [.75, -.15], [-.2, -.65]].forEach(([a, b], i) => { g.fillStyle = '#4fb33a'; g.globalAlpha = .85; g.beginPath(); g.ellipse(cx + a * s, cy + b * s, s * .22, s * .1, a * 1.2, 0, 7); g.fill(); g.globalAlpha = 1; });
+    const reds = ['#e8213f', '#d4142f', '#f0405a'];
+    [[-.55, -.2], [-.15, -.45], [.3, -.38], [.6, -.1], [.05, -.05], [-.35, .1], [.35, .12]].forEach(([a, b], i) => {
+      const rx = cx + a * s, ry = cy + b * s, rr = s * .24;
+      scribble(g, rx, ry, rr, reds[i % 3], s * .09, k + 20 + i);
+      crayon(g, Array.from({ length: 14 }, (_, j) => { const t = j / 13 * 9, r = rr * .75 * (1 - j / 14); return [rx + Math.cos(t) * r, ry + Math.sin(t) * r]; }), '#8f0a1e', s * .045, k + 40 + i, 1);
+    });
+    const cone = [[cx - s * .85, cy + s * .05], [cx + s * .85, cy + s * .05], [cx, cy + s * 1.55]];
+    for (let yy = 0; yy < 1; yy += .07) {
+      const y1 = cy + s * .05 + yy * s * 1.5, hw = s * .85 * (1 - yy);
+      crayon(g, [[cx - hw, y1], [cx + hw, y1]], '#9fd0f5', s * .1, k + 60 + yy * 100, 1);
+    }
+    crayon(g, [...cone, cone[0]], '#3f86c9', s * .06, k + 80);
+    crayon(g, [[cx - s * .3, cy + s * .75], [cx - s * .05, cy + s * .9], [cx - s * .3, cy + s * 1.05]], '#ff5f9e', s * .08, k + 90);
+    crayon(g, [[cx + s * .3, cy + s * .75], [cx + s * .05, cy + s * .9], [cx + s * .3, cy + s * 1.05]], '#ff5f9e', s * .08, k + 91);
+  };
+  /* omino che si alza e porge le rose a chi guarda */
+  const ease = v => 1 - (1 - v) ** 3;
+  const standBoy = (g, u, p) => {
+    const bx = W / 2 + S * .85, feet = GY + u * .8, h = S * 1.35;
+    const up = ease(Math.min(1, p / .35)), q = ease(Math.max(0, Math.min(1, (p - .3) / .7)));
+    g.save(); g.translate(bx, feet); g.scale(1, .5 + .5 * up); g.translate(-bx, -feet);
+    const hip = [bx, feet - h * .45], sh = [bx, feet - h * .78];
+    crayon(g, [[bx - h * .07, feet], [hip[0] - h * .03, hip[1]]], '#2f62c9', u * 1.4, 520);
+    crayon(g, [[bx + h * .07, feet], [hip[0] + h * .03, hip[1]]], '#2f62c9', u * 1.4, 521);
+    crayon(g, [[bx - h * .1, feet], [bx - h * .02, feet]], '#333', u * 1.3, 522);
+    crayon(g, [[bx + h * .02, feet], [bx + h * .12, feet]], '#333', u * 1.3, 523);
+    const body = []; for (let yy = hip[1]; yy > sh[1]; yy -= u * .9) body.push([bx - h * .1 + (body.length % 2) * h * .2, yy]);
+    crayon(g, body, '#8fcdf2', u * 1.1, 524, 2);
+    crayon(g, [[bx - h * .11, sh[1]], [bx - h * .11, hip[1]], [bx + h * .11, hip[1]], [bx + h * .11, sh[1]]], '#3f86c9', u * .5, 530);
+    crayon(g, [[bx - h * .09, sh[1] - u * .4], [bx, sh[1] + h * .07], [bx + h * .09, sh[1] - u * .4]], '#3f86c9', u * .6, 531);
+    for (let i = 1; i < 4; i++) { g.fillStyle = '#3f86c9'; g.beginPath(); g.arc(bx, sh[1] + (hip[1] - sh[1]) * i / 4, u * .35, 0, 7); g.fill(); }
+    g.restore();
+    const shY = feet - (feet - sh[1]) * (.5 + .5 * up);
+    const hx = bx, hr = h * .13, hy = shY - hr * 1.15;
+    /* il mazzo parte dalle mani e viene verso chi guarda */
+    const b0 = [bx, shY + h * .3], b1 = [bx - h * .04, shY + h * .26];
+    const bxp = b0[0] + (b1[0] - b0[0]) * q, byp = b0[1] + (b1[1] - b0[1]) * q, bs = Math.min(h * .3, u * (3 + 4.5 * q));
+    crayon(g, [[bx - h * .1, shY + h * .03], [bxp - bs * .55, byp + bs * .35]], '#e9a77f', u * 1, 525);
+    crayon(g, [[bx + h * .1, shY + h * .03], [bxp + bs * .55, byp + bs * .35]], '#e9a77f', u * 1, 526);
+    g.fillStyle = '#ffd9bd'; g.beginPath(); g.arc(hx, hy, hr, 0, 7); g.fill();
+    crayon(g, circle(hx, hy, hr, 16, 9), '#c98a64', u * .6, 527);
+    crayon(g, Array.from({ length: 9 }, (_, i) => { const a = Math.PI * 1.05 + i / 8 * Math.PI * .95; return [hx + Math.cos(a) * hr * 1.05, hy + Math.sin(a) * hr * 1.05]; }), '#6b4423', u * 1.5, 528);
+    g.fillStyle = '#333'; g.beginPath(); g.arc(hx - hr * .35, hy - hr * .05, u * .5, 0, 7); g.arc(hx + hr * .35, hy - hr * .05, u * .5, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,120,150,.5)'; g.beginPath(); g.arc(hx - hr * .55, hy + hr * .3, u * .9, 0, 7); g.arc(hx + hr * .55, hy + hr * .3, u * .9, 0, 7); g.fill();
+    crayon(g, Array.from({ length: 7 }, (_, i) => { const a = .3 + i / 6 * 2.5; return [hx + Math.cos(a) * hr * .5, hy + hr * .1 + Math.sin(a) * hr * .4]; }), '#c0392b', u * .5, 529);
+    if (p > .3) bouquet(g, bxp, byp, bs);
+  };
+
+  let rise = -.35;
+  const render = () => {
+    x.drawImage(paper, 0, 0, W, H);
+    const u = Math.min(W, H) / 100; tips = [];
+    branch(x, W / 2, GY + u, 0, S, S * .28, 0, 1);
+    if (n === MAX && grow >= .99) {
+      const fc = ['#ff7eb0', '#ff9ec4', '#f25c8f', '#ffb3d0'];
+      tips.forEach(([a, b], i) => scribble(x, a + (hash(i) - .5) * u * 2, b + (hash(i + 99) - .5) * u * 2, u * (2.2 + hash(i * 3) * 1.4), fc[i % 4], u * .9, 600 + i));
+    }
+    if (n === MAX && rise > 0) standBoy(x, u, rise);
+    else if (n >= 4) {
+      const [hx, hy, hr] = boy(x, u);
+      if (n === 4) { x.fillStyle = '#2a3d8f'; x.font = `${u * 5}px Schoolbell, cursive`; x.fillText('io', hx + hr * 2.6, hy - hr * 1.6); crayon(x, [[hx + hr * 2.5, hy - hr * 1.5], [hx + hr * 1.3, hy - hr * .6], [hx + hr * 1.8, hy - hr * .5], [hx + hr * 1.3, hy - hr * .6], [hx + hr * 1.4, hy - hr * 1.1]], '#2a3d8f', u * .5, 700); }
+      if (n === 5) { x.fillStyle = '#e8384f'; x.font = `${u * 9}px Schoolbell, cursive`; x.fillText('?', hx + hr * 3.2, hy + hr * 1.2); }
+    }
+  };
+
+  const size = () => {
+    dpr = Math.min(1.75, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    GY = H * .74; S = Math.min(W * .2, (GY - 60) / 3.5);
+    paintPaper(); render();
+  };
+  const frame = time => {
+    const dt = Math.min(50, time - t0); t0 = time;
+    if (grow < 1) { grow = reduce ? 1 : Math.min(1, grow + dt / 700); render(); }
+    else if (n === MAX && rise < 1) { rise = reduce ? 1 : Math.min(1, rise + dt / 2200); render(); }
+    requestAnimationFrame(frame);
+  };
+  const hearts = () => {
+    if (reduce) return;
+    for (let i = 0; i < 9; i++) setTimeout(() => {
+      const h = document.createElement('span'); h.className = 'h'; h.textContent = '♥';
+      h.style.left = (W / 2 + (Math.random() - .3) * S * 2.4) + 'px'; h.style.top = (GY - Math.random() * S * 1.5) + 'px';
+      document.body.appendChild(h); setTimeout(() => h.remove(), 3100);
+    }, i * 250);
+  };
+  const next = () => {
+    if (n >= MAX) { hearts(); return; }
+    n++; grow = 0;
+    const s = document.createElement('span'); s.textContent = L[n]; msg.replaceChildren(s);
+    if (n === MAX) { hint.textContent = ''; setTimeout(hearts, 800); }
+  };
+  document.addEventListener('click', next);
+  document.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp') { e.preventDefault(); next(); } });
+  let lw = 0, lh = 0;
+  addEventListener('resize', () => { if (innerWidth !== lw || Math.abs(innerHeight - lh) > 120) { lw = innerWidth; lh = innerHeight; size(); } });
+  lw = innerWidth; lh = innerHeight;
+  document.fonts.ready.then(() => { size(); });
+  size(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
