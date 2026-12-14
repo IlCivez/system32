@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Un disegno</title>
-<meta name="claude:search" content="Un disegno a pastelli come fatto da un bambino su un foglio bianco: sole con la faccina, nuvole, uccellini, prato scarabocchiato e un albero che cresce di un ramo a ogni tocco, con un omino seduto sotto. Alla fine l'albero si riempie di fiori rosa e compare un grande cuore. Un biglietto tenero e romantico.">
+<meta name="claude:search" content="Si apre con un finto terminale nero in stile prompt dei comandi che sembra hackerare il telefono, con finestre che si aprono e si chiudono, e chiede una password: quella giusta sblocca il biglietto. Poi un disegno a pastelli come fatto da un bambino: sole con la faccina, nuvole, prato e un albero che cresce a ogni tocco, con un dialogo in basso. Alla fine l'omino si alza, porge un mazzo di rose e parla in una nuvoletta. Un biglietto tenero e romantico.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Un disegno">
 <meta property="og:description" content="L'ho fatto io.">
@@ -21,26 +21,83 @@ canvas{position:fixed;left:0;top:0}
 #hint{position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:15px;color:#8a8fb0;margin:0;pointer-events:none}
 .h{position:fixed;pointer-events:none;color:#e8384f;font-size:26px;animation:up 3s ease-out forwards}
 @keyframes up{to{transform:translateY(-140px) rotate(12deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#lock{position:fixed;inset:0;z-index:5;display:grid;place-items:center;cursor:auto;background:#000;overflow:hidden;transition:opacity 1.2s ease,visibility 1.2s}
+#lock.via{opacity:0;visibility:hidden}
+#lock.lampo{animation:lampo .8s steps(2) 1}
+@keyframes lampo{0%,40%,80%{background:#fffdf6}20%,60%{background:#000}}
+.win{position:absolute;display:flex;flex-direction:column;background:#0c0c0c;border:1px solid #6b6b6b;box-shadow:0 10px 40px rgba(0,0,0,.8);font:14px/1.35 Consolas,"Lucida Console","Courier New",monospace;color:#cccccc;animation:apri .18s ease-out both}
+.win.chiudi{animation:chiudi .15s ease-in both}
+@keyframes apri{from{transform:scale(.85);opacity:0}}
+@keyframes chiudi{to{transform:scale(.9);opacity:0}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f0f0f0;color:#111;font:12px/1 "Segoe UI",Arial,sans-serif;padding:0 0 0 8px;height:30px;flex:none;user-select:none}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{font-style:normal;display:flex;height:100%}
+.bar i b{font-weight:400;width:38px;display:grid;place-items:center}
+.bar .x{font:14px Arial,sans-serif;width:46px;height:100%;border:0;padding:0;background:#e81123;color:#fff;cursor:pointer}
+.bar .x:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#cmd{position:relative;width:min(94vw,760px);max-width:94vw;height:min(78vh,540px);height:min(78dvh,540px)}
+#cmd.chiusa{display:none}
+.mini{z-index:2}
+#dlg{position:absolute;inset:0;z-index:10;display:none;place-items:center;background:rgba(0,0,0,.5);padding:12px}
+#dlg.on{display:grid}
+.box{width:min(92vw,400px);background:#f0f0f0;color:#111;font:15px/1.45 "Segoe UI",Arial,sans-serif;border:1px solid #8a8a8a;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+.box .bar{background:#fff}
+.corpo{display:flex;gap:14px;padding:18px 16px}
+.ic{flex:none;width:34px;height:30px;background:#f2c200;clip-path:polygon(50% 0,100% 100%,0 100%);display:grid;place-items:end center;font:700 18px/1.5 Arial,sans-serif;color:#111}
+.corpo p{margin:0}
+.tasti{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 16px;background:#e3e3e3}
+.tasti button{font:15px "Segoe UI",Arial,sans-serif;min-height:44px;padding:0 16px;border:1px solid #adadad;background:#fdfdfd;color:#111;cursor:pointer}
+.tasti button.pri{border:2px solid #0078d7}
+.tasti button:focus-visible{outline:2px dotted #111;outline-offset:-5px}
+#df{display:grid;gap:8px;margin-top:12px}
+#da{font:16px Consolas,"Courier New",monospace;min-height:40px;padding:4px 8px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:0;width:100%}
+#da:focus{outline:2px solid #0078d7;outline-offset:-1px}
+#de{min-height:1.3em;color:#c4142e;font-size:14px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.scr{flex:1;min-width:0;overflow-x:hidden;overflow-y:auto;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.scr .r{color:#ff4d4d}.scr .v{color:#45d65a}.scr .g{color:#f2f2f2}.scr .y{color:#f9f1a5}
+#f{display:none;align-items:baseline;margin:0}
+#f.on{display:flex}
+label{white-space:nowrap;flex:none}
+#f{flex-wrap:wrap}
+input{flex:1;font:inherit;font-size:16px;color:#f2f2f2;background:transparent;border:0;outline:none;padding:0 0 0 1ch;min-height:28px;caret-color:#f2f2f2;border-radius:0}
+.mini .scr{font-size:12px;overflow:hidden}
+.mini{width:min(78vw,330px);height:130px}
+#msg span.lei{color:#8a8fb0;font-size:.82em}
+#msg span.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#lock{transition:none}}
 </style>
 </head>
 <body>
+<div id="lock">
+  <div class="win" id="cmd" role="dialog" aria-label="Terminale">
+    <div class="bar"><span>C:\WINDOWS\system32\cmd.exe</span><i><b>&#8211;</b><b>&#9633;</b><button type="button" class="x" aria-label="Chiudi">&#10005;</button></i></div>
+    <div class="scr" id="scr"><div id="out" aria-live="polite"></div><form id="f" autocomplete="off"><label for="ans">C:\Users\Agnese&gt; password:</label><input id="ans" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form></div>
+  </div>
+  <form id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgt" autocomplete="off">
+    <div class="box">
+      <div class="bar"><span id="dlgt">cmd.exe</span></div>
+      <div class="corpo"><span class="ic" aria-hidden="true">!</span><div id="df"><label for="da">Inserisci il risultato dell'esercizio</label><input id="da" inputmode="decimal" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span id="de" aria-live="polite"></span></div></div>
+      <div class="tasti"><button type="submit" class="pri">OK</button><button type="button" id="annulla">Annulla</button></div>
+    </div>
+  </form>
+</div>
 <canvas id="c"></canvas>
-<p id="msg" aria-live="polite"><span>Questo è un albero.</span></p>
+<p id="msg" aria-live="polite"><span class="lei">Ma che... Perché un albero? Cosa significa?</span></p>
 <p id="hint">tocca il foglio</p>
 <script>
 {
   const c = document.getElementById('c'), x = c.getContext('2d'), msg = document.getElementById('msg'), hint = document.getElementById('hint');
   const L = [
-    'Questo è un albero.',
-    'Ogni volta che ti penso gli cresce un ramo.',
-    'Poi un altro. E un altro ancora.',
-    'Ho quasi finito il pastello marrone.',
-    'Questo sono io. Sto aspettando una persona.',
-    'Indovina chi?',
-    'Proprio te, Agnese.'
+    ['Ma che... Perché un albero? Cosa significa?', 1],
+    ['Perché cresce.', 0],
+    ['Ancora?', 1],
+    ['Chi è quello?', 1],
+    ['Cosa succede?', 1],
+    ['Sono io!!! E questi sono per te', 0]
   ];
-  const MAX = L.length - 1, DEPTH = 6, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MAX = L.length - 1, DEPTH = MAX, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W, H, GY, S, dpr = 1, n = 0, grow = 1, t0 = performance.now(), paper, ctxP;
 
   /* tremolio fisso: ogni tratto trema sempre allo stesso modo */
@@ -200,6 +257,24 @@ canvas{position:fixed;left:0;top:0}
     g.fillStyle = 'rgba(255,120,150,.5)'; g.beginPath(); g.arc(hx - hr * .55, hy + hr * .3, u * .9, 0, 7); g.arc(hx + hr * .55, hy + hr * .3, u * .9, 0, 7); g.fill();
     crayon(g, Array.from({ length: 7 }, (_, i) => { const a = .3 + i / 6 * 2.5; return [hx + Math.cos(a) * hr * .5, hy + hr * .1 + Math.sin(a) * hr * .4]; }), '#c0392b', u * .5, 529);
     if (p > .3) bouquet(g, bxp, byp, bs);
+    return [hx, hy, hr];
+  };
+
+  /* nuvoletta che esce dall'omino */
+  const bubble = (g, u, hx, hy, hr, a) => {
+    const lines = ['Sono io!!!', 'E questi sono per te'], fs = Math.min(34, Math.max(20, u * 5.2));
+    g.save(); g.globalAlpha = a; g.font = `${fs}px Schoolbell, cursive`;
+    const tw = Math.max(...lines.map(l => g.measureText(l).width)), bw = tw + fs * 1.6, bh = fs * 1.25 * lines.length + fs * 1.1;
+    const cx = Math.min(W - bw / 2 - 8, Math.max(bw / 2 + 8, hx - bw * .35)), cy = Math.max(bh / 2 + 8, hy - hr - u * 5 - bh / 2);
+    const pts = Array.from({ length: 31 }, (_, i) => { const t = i / 30 * 6.283; return [cx + Math.cos(t) * bw / 2 * (1 + (hash(i + 800) - .5) * .04), cy + Math.sin(t) * bh / 2 * (1 + (hash(i + 850) - .5) * .06)]; });
+    g.fillStyle = '#fffdf6'; g.beginPath(); pts.forEach(([a1, b1], i) => i ? g.lineTo(a1, b1) : g.moveTo(a1, b1)); g.fill();
+    crayon(g, pts, '#2a3d8f', u * .7, 820);
+    const tx = hx - hr * .2, ty = hy - hr * 1.2, bx0 = cx + (tx - cx) * .35, by0 = cy + bh / 2 - u;
+    g.fillStyle = '#fffdf6'; g.beginPath(); g.moveTo(bx0 - fs * .5, by0); g.lineTo(tx, ty); g.lineTo(bx0 + fs * .5, by0); g.fill();
+    crayon(g, [[bx0 - fs * .5, by0 + u * .3], [tx, ty], [bx0 + fs * .5, by0 + u * .3]], '#2a3d8f', u * .7, 830);
+    g.fillStyle = '#2a3d8f'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => g.fillText(l, cx, cy + (i - (lines.length - 1) / 2) * fs * 1.25));
+    g.restore();
   };
 
   let rise = -.35;
@@ -211,11 +286,9 @@ canvas{position:fixed;left:0;top:0}
       const fc = ['#ff7eb0', '#ff9ec4', '#f25c8f', '#ffb3d0'];
       tips.forEach(([a, b], i) => scribble(x, a + (hash(i) - .5) * u * 2, b + (hash(i + 99) - .5) * u * 2, u * (2.2 + hash(i * 3) * 1.4), fc[i % 4], u * .9, 600 + i));
     }
-    if (n === MAX && rise > 0) standBoy(x, u, rise);
-    else if (n >= 4) {
+    if (n === MAX && rise > 0) { const [hx, hy, hr] = standBoy(x, u, rise); if (rise > .55) bubble(x, u, hx, hy, hr, Math.min(1, (rise - .55) / .3)); }
+    else if (n >= MAX - 2) {
       const [hx, hy, hr] = boy(x, u);
-      if (n === 4) { x.fillStyle = '#2a3d8f'; x.font = `${u * 5}px Schoolbell, cursive`; x.fillText('io', hx + hr * 2.6, hy - hr * 1.6); crayon(x, [[hx + hr * 2.5, hy - hr * 1.5], [hx + hr * 1.3, hy - hr * .6], [hx + hr * 1.8, hy - hr * .5], [hx + hr * 1.3, hy - hr * .6], [hx + hr * 1.4, hy - hr * 1.1]], '#2a3d8f', u * .5, 700); }
-      if (n === 5) { x.fillStyle = '#e8384f'; x.font = `${u * 9}px Schoolbell, cursive`; x.fillText('?', hx + hr * 3.2, hy + hr * 1.2); }
     }
   };
 
@@ -228,25 +301,122 @@ canvas{position:fixed;left:0;top:0}
   const frame = time => {
     const dt = Math.min(50, time - t0); t0 = time;
     if (grow < 1) { grow = reduce ? 1 : Math.min(1, grow + dt / 700); render(); }
-    else if (n === MAX && rise < 1) { rise = reduce ? 1 : Math.min(1, rise + dt / 2200); render(); }
+    else if (n === MAX && rise < 1) { rise = reduce ? 1 : Math.min(1, rise + dt / 2600); render(); }
     requestAnimationFrame(frame);
   };
-  const hearts = () => {
+  const hearts = (k = 3) => {
     if (reduce) return;
-    for (let i = 0; i < 9; i++) setTimeout(() => {
+    for (let i = 0; i < k; i++) setTimeout(() => {
       const h = document.createElement('span'); h.className = 'h'; h.textContent = '♥';
       h.style.left = (W / 2 + (Math.random() - .3) * S * 2.4) + 'px'; h.style.top = (GY - Math.random() * S * 1.5) + 'px';
       document.body.appendChild(h); setTimeout(() => h.remove(), 3100);
-    }, i * 250);
+    }, i * 400);
   };
+  /* lucchetto: terminale che "ti sta hackerando"; la password è 3 */
+  let locked = true, wrong = 0;
+  const lock = document.getElementById('lock'), f = document.getElementById('f'), ans = document.getElementById('ans'), out = document.getElementById('out'), scr = document.getElementById('scr');
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  const say = async (t, cls = '', speed = 18) => {
+    const d = document.createElement('div'); if (cls) d.className = cls; out.appendChild(d);
+    if (reduce || !speed) d.textContent = t; else for (let i = 1; i <= t.length; i++) { d.textContent = t.slice(0, i); scr.scrollTop = scr.scrollHeight; await wait(speed); }
+    scr.scrollTop = scr.scrollHeight; return d;
+  };
+  const BL = innerWidth < 600 ? 10 : 20;
+  const bar = async (label, ms) => {
+    const d = await say(label + ' [' + '.'.repeat(BL) + ']   0%', '', 0);
+    for (let k = 1; k <= BL; k++) { await wait(ms / BL); d.textContent = label + ' [' + '#'.repeat(k) + '.'.repeat(BL - k) + '] ' + String(Math.round(k * 100 / BL)).padStart(3) + '%'; }
+  };
+  /* finestrelle che si aprono e si chiudono */
+  const POP = [
+    ['C:\\Windows\\System32\\svchost.exe', ['accesso alla fotocamera...', 'fotocamera: ATTIVA', 'registrazione in corso'], 'r'],
+    ['powershell.exe', ['Get-Content .\\chat\\*.txt', 'copia messaggi: 1.204', 'invio in corso...'], ''],
+    ['C:\\Windows\\System32\\cmd.exe', ['ricerca posizione...', 'posizione trovata', 'ti vedo.'], 'r'],
+    ['taskmgr.exe', ['processo sconosciuto: occhio.exe', 'impossibile terminare', 'ACCESSO NEGATO'], 'y'],
+    ['C:\\Windows\\System32\\cmd.exe', ['ping 192.168.1.66', 'risposta: tempo=6ms', 'è molto vicino.'], 'v']
+  ];
+  let popping = true;
+  const popup = () => {
+    if (!popping || reduce) return;
+    const [t, lines, cls] = POP[Math.floor(Math.random() * POP.length)];
+    const w = document.createElement('div'); w.className = 'win mini';
+    w.style.left = Math.random() * Math.max(10, innerWidth - 340) + 'px'; w.style.top = Math.random() * Math.max(10, innerHeight - 150) + 'px';
+    w.innerHTML = '<div class="bar"><span></span><i><b>&#8211;</b><b>&#9633;</b><button type="button" class="x" aria-label="Chiudi">&#10005;</button></i></div><div class="scr"></div>';
+    const shut = () => { if (!w.isConnected || w.classList.contains('chiudi')) return; w.classList.add('chiudi'); setTimeout(() => w.remove(), 160); };
+    w.querySelector('.x').addEventListener('click', shut);
+    w.querySelector('span').textContent = t; lock.appendChild(w);
+    const sc = w.lastChild;
+    lines.forEach((l, i) => setTimeout(() => { const d = document.createElement('div'); d.textContent = l; if (i === lines.length - 1 && cls) d.className = cls; sc.appendChild(d); }, 250 + i * 420));
+    setTimeout(shut, 1700 + lines.length * 420);
+    setTimeout(popup, 1600 + Math.random() * 2600);
+  };
+  const run = async () => {
+    await say('C:\\Users\\Agnese>', 'g', 0); await wait(700);
+    await say('[*] connessione al dispositivo in corso...');
+    await wait(500); await say('[+] dispositivo trovato: telefono di Agnese', 'v');
+    await say('[*] bypass della protezione...'); await wait(600); await say('[+] OK', 'v');
+    setTimeout(popup, 300);
+    await bar('[*] copia galleria (2.847 foto)', 2600);
+    await bar('[*] copia chat e messaggi', 1800);
+    await say('[*] accesso al microfono...'); await wait(500); await say('[+] OK. ti sento respirare.', 'v');
+    await wait(900);
+    await say('');
+    await say('!! ATTENZIONE: DISPOSITIVO COMPROMESSO !!', 'r', 30);
+    await say('tra poco tutto verrà cancellato.', 'r', 40);
+    await wait(700);
+    await say('per riprendere il controllo inserisci la password.', 'g', 25);
+    f.classList.add('on'); scr.scrollTop = scr.scrollHeight; ans.focus({ preventScroll: true });
+  };
+  scr.addEventListener('click', () => { if (f.classList.contains('on')) ans.focus(); });
+  const NO = ['password errata.', 'password errata. hai sbagliato ancora.', 'errore. qualcosa ti ha sentita.', 'smettila. non ti conviene.', 'ogni errore lo sveglia un po\' di più.'];
+  const giusta = raw => {
+    const v = raw.trim().replace(/^d\s*(\(.*\))?\s*=\s*/i, '').replace(',', '.');
+    const num = /^\d*\.?\d+$/.test(v) ? parseFloat(v) : (/^√\s*9$|^sqrt\s*\(?9\)?$/i.test(v) ? 3 : NaN);
+    return Math.abs(num - 3) < 1e-6;
+  };
+  let aperto = false;
+  const apri = async () => {
+    if (aperto) return; aperto = true;
+    ans.blur(); popping = false; f.classList.remove('on');
+    await say('verifica...'); await wait(900);
+    await say('password accettata.', 'v'); await wait(600);
+    await say('...va bene. hai vinto tu.', 'g', 45); await wait(900);
+    lock.classList.add('lampo');
+    setTimeout(() => { lock.classList.add('via'); locked = false; lock.setAttribute('aria-hidden', 'true'); }, 800);
+  };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (!f.classList.contains('on')) return;
+    const raw = ans.value, v = raw.trim();
+    ans.value = ''; f.classList.remove('on');
+    await say('C:\\Users\\Agnese> password: ' + '*'.repeat(raw.length), 'g', 0);
+    if (giusta(raw)) { apri(); return; }
+    await say(v ? NO[Math.min(wrong++, NO.length - 1)] : 'nessuna password inserita.', 'r', 22);
+    f.classList.add('on'); scr.scrollTop = scr.scrollHeight; ans.focus({ preventScroll: true });
+  });
+  const cmd = document.getElementById('cmd'), dlg = document.getElementById('dlg'), da = document.getElementById('da'), de = document.getElementById('de');
+  cmd.querySelector('.x').addEventListener('click', () => {
+    popping = false; lock.querySelectorAll('.mini').forEach(m => m.remove());
+    da.value = ''; de.textContent = ''; dlg.classList.add('on'); da.focus();
+  });
+  const torna = () => { dlg.classList.remove('on'); if (f.classList.contains('on')) ans.focus({ preventScroll: true }); };
+  document.getElementById('annulla').addEventListener('click', torna);
+  dlg.addEventListener('keydown', e => { if (e.key === 'Escape') torna(); });
+  dlg.addEventListener('submit', e => {
+    e.preventDefault();
+    if (giusta(da.value)) { dlg.classList.remove('on'); apri(); return; }
+    de.textContent = da.value.trim() ? 'Risultato errato.' : ''; da.value = ''; da.focus();
+    const b = dlg.firstElementChild; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  });
+  run();
+
   const next = () => {
-    if (n >= MAX) { hearts(); return; }
+    if (locked) return;
+    if (n >= MAX) { hearts(2); return; }
     n++; grow = 0;
-    const s = document.createElement('span'); s.textContent = L[n]; msg.replaceChildren(s);
+    const s = document.createElement('span'); s.textContent = L[n][0]; if (L[n][1]) s.className = 'lei'; if (n === MAX) s.className = 'sr'; msg.replaceChildren(s);
     if (n === MAX) { hint.textContent = ''; setTimeout(hearts, 800); }
   };
   document.addEventListener('click', next);
-  document.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp') { e.preventDefault(); next(); } });
+  document.addEventListener('keydown', e => { if (locked) return; if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp') { e.preventDefault(); next(); } });
   let lw = 0, lh = 0;
   addEventListener('resize', () => { if (innerWidth !== lw || Math.abs(innerHeight - lh) > 120) { lw = innerWidth; lh = innerHeight; size(); } });
   lw = innerWidth; lh = innerHeight;
